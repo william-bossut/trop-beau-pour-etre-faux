@@ -1330,17 +1330,20 @@ const render=()=>{clearInterval(timer);since=performance.now();document.document
 
 /* ---------- Actions ---------- */
 const saveNames=()=>put(L,'names',S.names);
+// Statistiques anonymes (GoatCounter) : langue, nombre de joueurs, catégories. Jamais de prénom ni de réponse.
+const stat=(...ev)=>ev.forEach((e,i)=>setTimeout(()=>{try{window.goatcounter?.count?.({path:e,title:e,event:true})}catch{}},i*600));
+const statStart=()=>stat(`start-${S.lang}`,`players-${S.names.length}`,'cats-'+[...S.cats].sort().map(c=>['family','unusual','guilty','adult'][c]).join('+'));
 const A={
 lang(v){S.lang=v;put(L,'lang',v);render()},players(){go('players')},
 add(){S.names.push('');render();$('#p'+(S.names.length-1)).focus()},rem(v){S.names.splice(+v,1);saveNames();render()},
 cats(){const n=S.names.map(x=>x.trim()).filter(Boolean),t=T();if(n.length<3)return $('#msg').textContent=t.need;if(new Set(n.map(x=>x.toLowerCase())).size<n.length)return $('#msg').textContent=t.same;S.names=n;saveNames();go('cats')},
 age(v){$('#age').hidden=true;if(+v){S.cats.push(3);$('#c3').checked=true}},
-start(){if(!S.cats.length)return $('#msg').textContent=T().one;put(L,'cats',S.cats);newGame()},
+start(){if(!S.cats.length)return $('#msg').textContent=T().one;put(L,'cats',S.cats);newGame();statStart()},
 read(){go('read')},first(){go('pass',{k:0})},unfold(){go(S.phase,{sel:-1})},
 sel(v){S.sel=+v;document.querySelectorAll('.opt').forEach(b=>{const on=b.dataset.v===v,x=esc(S.opts[b.dataset.v].x);b.innerHTML=on?circle(x):x;b.setAttribute('aria-pressed',on)});app.querySelector('.foot .btn').disabled=false},
 vote(){castVote()},mark(){go('reveal',{shown:true});try{navigator.vibrate?.(60)}catch{}},
 next(){if(S.n+1<S.q.length)go('reveal',{n:S.n+1,shown:false});else go(S.miss.length?'miss':'score')},score(){go('score')},
-round(){startRound(S.r+1)},end(){go('end')},again(){newGame()},change(){const {names,cats,lang}=S;put(SS,'game',null);S={...fresh(),names,cats,lang};go('players')},
+round(){startRound(S.r+1)},end(){go('end');stat(`finish-${S.lang}`)},again(){newGame();statStart()},change(){const {names,cats,lang}=S;put(SS,'game',null);S={...fresh(),names,cats,lang};go('players')},
 askquit(){const t=T(),d=$('#quit');d.innerHTML=`<p>${t.q}</p><button class="btn" data-a="stay">${t.qn}</button><button class="plain" data-a="leave">${t.qy}</button>`;d.showModal()},
 stay(){$('#quit').close()},leave(){$('#quit').close();leave()},retry(){writeZone()}
 };
@@ -1363,5 +1366,6 @@ if(old&&old.ids&&V[old.scr]&&old.ids.every(id=>FACTS.some(f=>f.id===id))){S=old;
 render();
 }
 </script>
+<script data-goatcounter="https://williamboss.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
